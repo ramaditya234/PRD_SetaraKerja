@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SetaraKerja — Project Tracker (PRD v4.2 Final)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Courier New"', 'monospace']
+          },
+          colors: {
+            canvas: '#E9EAE5',
+            surface: '#F4F4F0',
+            line: '#E2E3DC',
+            obsidian: '#111110',
+            ink: '#141413',
+            muted: '#6B6D67',
+            limePulse: '#EDF866',
+            limeSoft: '#F3FA95',
+            limeDeep: '#1E2402'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #E9EAE5;
+      --card: #FFFFFF;
+      --surface: #F4F4F0;
+      --border: #DFDFD8;
+      --ink: #141413;
+      --muted: #666862;
+      --dark: #111110;
+      --dark-ink: #FFFFFF;
+      --lime: #EDF866;
+      --lime-ink: #111110;
+      --focus: #111110;
+      --hatch: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 5px,
+        rgba(20, 20, 19, 0.085) 5px,
+        rgba(20, 20, 19, 0.085) 6.5px
+      );
+      --hatch-bg: #FAFAFA;
+      --hatch-border: #DADBD3;
+    }
+
+    html.dark-hc {
+      --bg: #0B1120;
+      --card: #111827;
+      --surface: #1E293B;
+      --border: #334155;
+      --ink: #F8FAFC;
+      --muted: #CBD5E1;
+      --dark: #38BDF8;
+      --dark-ink: #0B1120;
+      --lime: #EDF866;
+      --lime-ink: #0B1120;
+      --focus: #EDF866;
+      --hatch: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 5px,
+        rgba(248, 250, 252, 0.14) 5px,
+        rgba(248, 250, 252, 0.14) 6.5px
+      );
+      --hatch-bg: #0F172A;
+      --hatch-border: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+    }
+
+    .card-soft {
+      background-color: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 16px;
+    }
+
+    .card-lime {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      border: 1px solid rgba(17, 17, 16, 0.06);
+      border-radius: 20px;
+    }
+
+    .txt-muted { color: var(--muted); }
+
+    .btn-dark {
+      background-color: var(--dark);
+      color: var(--dark-ink);
+      border-radius: 9999px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-dark:hover { opacity: 0.9; }
+
+    .btn-pill {
+      background-color: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-pill:hover {
+      background-color: var(--surface);
+    }
+
+    .input-ctrl {
+      background-color: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+    }
+    .input-rect {
+      background-color: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* Balanced custom chevron for ALL selects */
+    select.input-ctrl,
+    select.input-rect {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      padding-left: 0.85rem !important;
+      padding-right: 2.3rem !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 13px 13px;
+    }
+    html.dark-hc select.input-ctrl,
+    html.dark-hc select.input-rect {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%23F8FAFC' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 100;
+      background: #111110;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      font-weight: 700;
+      border-radius: 0 0 12px 0;
+    }
+    .skip-link:focus { left: 0; }
+
+    /* Sidebar Navigation */
+    .side-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      text-align: left;
+    }
+    .side-item:hover {
+      background-color: var(--surface);
+    }
+    .side-item[aria-selected="true"] {
+      background-color: var(--dark);
+      color: var(--dark-ink);
+      font-weight: 600;
+    }
+    .side-item[aria-selected="true"] .side-count {
+      color: var(--dark-ink);
+      opacity: 0.85;
+    }
+    .side-count {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pipeline hatched bars */
+    .hatch-bar {
+      background-color: var(--hatch-bg);
+      background-image: var(--hatch);
+      border: 1px solid var(--hatch-border);
+      border-radius: 10px;
+      transition: height 0.25s ease;
+    }
+    .done-bar {
+      background-color: var(--lime);
+      border: 1px solid rgba(17, 17, 16, 0.08);
+      border-radius: 10px;
+      transition: height 0.25s ease;
+    }
+
+    /* Status & Priority Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      display: inline-block;
+    }
+    .st-todo { background: var(--surface); color: var(--muted); }
+    .st-todo .dot { background: #9CA3AF; }
+    .st-doing { background: #E9EAE5; color: var(--ink); }
+    .st-doing .dot { background: #141413; }
+    html.dark-hc .st-doing { background: #0C4A6E; color: #E0F2FE; }
+    html.dark-hc .st-doing .dot { background: #38BDF8; }
+    .st-review { background: var(--lime); color: #111110; }
+    .st-review .dot { background: #111110; }
+    .st-blocked { background: #FEE2E2; color: #991B1B; }
+    .st-blocked .dot { background: #991B1B; }
+    html.dark-hc .st-blocked { background: #450A0A; color: #FECACA; }
+    html.dark-hc .st-blocked .dot { background: #F87171; }
+    .st-done { background: #111110; color: #FFFFFF; }
+    .st-done .dot { background: #EDF866; }
+    html.dark-hc .st-done { background: #042F2E; color: #99F6E4; }
+
+    .prio-p0 { background: var(--lime); color: #111110; }
+    .prio-p1 { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .prio-p2 { background: var(--surface); color: var(--muted); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .seg-wrap {
+      background-color: var(--surface);
+      padding: 4px;
+      border-radius: 9999px;
+      display: inline-flex;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .seg-btn.active {
+      background-color: var(--dark);
+      color: var(--dark-ink);
+    }
+
+    /* Toggle Switch (matches reference AI card toggle) */
+    .switch-btn {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 1.5px solid #111110;
+      position: relative;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: #111110;
+      position: absolute;
+      top: 2.5px;
+      left: 3px;
+      transition: transform 0.15s ease;
+    }
+    .switch-btn[aria-pressed="true"] {
+      background-color: #111110;
+    }
+    .switch-btn[aria-pressed="true"] .switch-thumb {
+      background-color: #EDF866;
+      transform: translateX(19px);
+    }
+
+    @media (max-width: 1023px) {
+      #sidebar-panel {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        bottom: 12px;
+        z-index: 50;
+        width: 264px;
+        transform: translateX(-115%);
+        transition: transform 0.22s ease;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+      }
+      #sidebar-panel.open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen">
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+  <div id="live-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <!-- Mobile backdrop -->
+  <div id="mobile-backdrop" class="hidden fixed inset-0 bg-black/30 z-40 lg:hidden"></div>
+
+  <div class="max-w-[1440px] mx-auto p-3 sm:p-4 lg:p-5 flex gap-4 lg:gap-5 min-h-screen items-stretch">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar-panel" class="card w-full lg:w-[252px] shrink-0 p-4 flex flex-col justify-between gap-4 overflow-y-auto" aria-label="Navigasi SetaraKerja Tracker">
+      <div class="space-y-4">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background-color: #111110; color: #EDF866;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a9 9 0 1 0 9 9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <span class="font-bold text-[15px] tracking-tight">SetaraKerja</span>
+          </div>
+          <button type="button" id="btn-close-sidebar" aria-label="Tutup menu" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center" style="background-color: var(--surface);">
+            ✕
+          </button>
+        </div>
+
+        <!-- Project Selector Card -->
+        <div class="card-soft p-3 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center border shrink-0" style="border-color: var(--border); color: #111110;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M7 8h10M7 12h6M7 16h8"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate">PRD v4.2 Final</div>
+            <div class="text-[11px] txt-muted truncate">Tech League 2026</div>
+          </div>
+        </div>
+
+        <!-- Primary Overview Nav -->
+        <div role="tablist" aria-label="Menu utama tracker" class="space-y-4">
+          <div>
+            <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true" data-view="overview" class="side-item">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                Ringkasan
+              </span>
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="px-3 pb-1 text-[11px] font-medium txt-muted">Alur Tracking</div>
+            <button type="button" role="tab" id="tab-backlog" aria-controls="view-backlog" aria-selected="false" data-view="backlog" class="side-item">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                Backlog &amp; Fitur
+              </span>
+              <span id="side-count-backlog" class="side-count">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-timeline" aria-controls="view-timeline" aria-selected="false" data-view="timeline" class="side-item">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                Jadwal &amp; Sprint
+              </span>
+              <span id="side-count-timeline" class="side-count">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-qa" aria-controls="view-qa" aria-selected="false" data-view="qa" class="side-item">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                QA, NVDA &amp; DoD
+              </span>
+              <span id="side-count-qa" class="side-count">0</span>
+            </button>
+            <button type="button" role="tab" id="tab-artifacts" aria-controls="view-artifacts" aria-selected="false" data-view="artifacts" class="side-item">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                Artefak &amp; Open
+              </span>
+              <span id="side-count-artifacts" class="side-count">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Workspace Actions -->
+        <div class="space-y-1">
+          <div class="px-3 pb-1 text-[11px] font-medium txt-muted">Workspace</div>
+          <button type="button" id="btn-copy-standup" class="side-item">
+            <span class="flex items-center gap-2.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Salin Standup
+            </span>
+          </button>
+          <button type="button" id="btn-export" class="side-item">
+            <span class="flex items-center gap-2.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+              Export JSON
+            </span>
+          </button>
+          <label class="side-item cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+              Import JSON
+            </span>
+            <input type="file" id="input-import" accept=".json,application/json" class="sr-only">
+          </label>
+          <button type="button" id="btn-reset" class="side-item">
+            <span class="flex items-center gap-2.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset Data
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Lime Card + Profile (matches reference!) -->
+      <div class="space-y-3">
+        <div class="card-lime p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="background-color: #111110; color: #EDF866;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-bold leading-tight">Mode Gelap</div>
+                <div id="theme-status-sub" class="text-[10px] opacity-75">Terang • WCAG AA</div>
+              </div>
+            </div>
+            <button type="button" id="btn-theme" aria-pressed="false" aria-label="Ganti mode gelap kontras tinggi" class="switch-btn">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+          <button type="button" id="btn-side-p0" class="w-full py-2 px-3 rounded-full bg-white text-[#111110] text-xs font-semibold flex items-center justify-between hover:opacity-90 transition">
+            <span id="side-p0-text">0 P0 tersisa</span>
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="card-soft p-2.5 flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs shrink-0" style="background-color: #D9DBD3; color: #141413;">
+            SK
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate">Tim Inti (3 Orang)</div>
+            <div class="text-[11px] txt-muted truncate">Freeze 5 Jan 2027</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="flex-1 min-w-0 flex flex-col gap-4">
+
+      <!-- Top Header Bar -->
+      <header class="flex flex-wrap items-center justify-between gap-3 px-1 pt-0.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="btn-open-sidebar" aria-label="Buka menu navigasi" class="lg:hidden w-10 h-10 rounded-full card flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <h1 id="page-title" class="text-2xl sm:text-[26px] font-semibold tracking-tight truncate">
+            Halo, Tim SetaraKerja
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 txt-muted pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="top-search" placeholder="Cari tugas..." aria-label="Cari tugas cepat" class="input-ctrl min-h-[42px] pl-10 pr-4 text-xs sm:text-sm w-44 sm:w-52">
+          </div>
+
+          <select id="top-owner" aria-label="Filter PIC global" class="input-ctrl min-h-[42px] text-xs sm:text-sm font-medium">
+            <option value="ALL">Semua PIC</option>
+            <option value="A1">Joya — AI / DB</option>
+            <option value="A2">Fahri — FE / Deploy</option>
+            <option value="A3">Ilham — PM / QA</option>
+          </select>
+
+          <button type="button" id="btn-bell-countdown" class="w-[42px] h-[42px] rounded-full card flex items-center justify-center relative shrink-0" title="Tenggat Kunci Preliminary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="w-2 h-2 rounded-full bg-red-500 absolute top-2.5 right-2.5"></span>
+          </button>
+
+          <button type="button" id="btn-top-cta" class="btn-dark min-h-[42px] px-4 sm:px-5 text-xs sm:text-sm flex items-center gap-1.5">
+            <span>›</span> Lihat Backlog
+          </button>
+        </div>
+      </header>
+
+      <!-- Standup Box -->
+      <div id="standup-box" class="hidden card p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <strong class="text-sm">Ringkasan Standup Siap Disalin</strong>
+          <button type="button" id="btn-close-standup" class="btn-pill px-3 py-1 text-xs">Tutup</button>
+        </div>
+        <pre id="standup-text" class="text-xs font-mono whitespace-pre-wrap break-words p-3 card-soft"></pre>
+      </div>
+
+      <main id="main-content" tabindex="-1" class="flex-1 space-y-4">
+
+        <!-- ==================== VIEW 1: RINGKASAN (LEASEFLOW STYLE) ==================== -->
+        <section id="view-overview" role="tabpanel" aria-labelledby="tab-overview" class="view-section active space-y-4">
+
+          <!-- Row 1: 7 KPI Strip Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">Total Item</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-total" class="text-2xl font-semibold tracking-tight tabular-nums">0</span>
+                <span class="text-[11px] txt-muted">↗ PRD v4.2</span>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">Dikerjakan</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-doing" class="text-2xl font-semibold tracking-tight tabular-nums">0</span>
+                <span class="text-[11px] txt-muted">aktif</span>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">Review</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-review" class="text-2xl font-semibold tracking-tight tabular-nums">0</span>
+                <span class="text-[11px] txt-muted">cek QA</span>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">Blocked</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-blocked" class="text-2xl font-semibold tracking-tight tabular-nums">0</span>
+                <span class="text-[11px] txt-muted">kendala</span>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">P0 Tersisa</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-p0" class="text-2xl font-semibold tracking-tight tabular-nums">0</span>
+                <span class="text-[11px] txt-muted">wajib</span>
+              </div>
+            </div>
+            <div class="card p-4 flex flex-col justify-between min-h-[104px]">
+              <div class="text-[11px] font-medium txt-muted">Sisa Hari</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-days" class="text-2xl font-semibold tracking-tight tabular-nums">-</span>
+                <span class="text-[11px] txt-muted">6 Jan</span>
+              </div>
+            </div>
+            <!-- Highlighted Lime KPI Card -->
+            <div class="card-lime p-4 flex flex-col justify-between min-h-[104px] col-span-2 sm:col-span-2 xl:col-span-1">
+              <div class="text-[11px] font-semibold opacity-80">Progres Total</div>
+              <div class="flex items-baseline justify-between gap-1 mt-3">
+                <span id="kpi-pct" class="text-2xl font-bold tracking-tight tabular-nums">0%</span>
+                <span id="kpi-done-mini" class="text-[11px] font-medium opacity-80">↗ 0/0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Pipeline Eksekusi (Hatched Bars) -->
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold tracking-tight">Pipeline Eksekusi</h2>
+                <p id="pipeline-subtitle" class="text-xs txt-muted">Dari Belum dimulai hingga Selesai · seluruh item tracker</p>
+              </div>
+              <div class="seg-wrap" role="group" aria-label="Filter cakupan pipeline">
+                <button type="button" data-pipe-mode="ALL" class="seg-btn active">Semua</button>
+                <button type="button" data-pipe-mode="BACKLOG" class="seg-btn">Backlog</button>
+                <button type="button" data-pipe-mode="P0" class="seg-btn">P0 Saja</button>
+              </div>
+            </div>
+            <div id="pipeline-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+          </div>
+
+          <!-- Row 3: 3-Column Bottom Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+            <!-- Col 1: Sprint Terdekat (like Today's tours) -->
+            <div class="lg:col-span-4 card p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h2 class="text-base font-semibold">Sprint Terdekat</h2>
+                  <button type="button" data-jump="timeline" class="text-xs font-medium txt-muted hover:underline">Semua jadwal ›</button>
+                </div>
+                <div id="overview-sprint-list" class="divide-y" style="border-color: var(--border);"></div>
+              </div>
+              <div class="card-soft p-3.5 space-y-2">
+                <div class="text-[11px] font-medium txt-muted">Milestone Utama</div>
+                <div class="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                  <span class="px-2.5 py-1 rounded-full bg-white border" style="border-color: var(--border);">4 Jan Reg</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white border" style="border-color: var(--border);">5 Jan Freeze</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white border" style="border-color: var(--border);">6 Jan Submit</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Col 2: Perlu Perhatian Segera (like AI conversations to review) -->
+            <div class="lg:col-span-5 card p-5 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold">Perlu Perhatian Segera</h2>
+                  <p class="text-xs txt-muted">Item Blocked dan P0 yang belum selesai</p>
+                </div>
+                <span id="urgent-pill" class="pill prio-p0">0 menunggu</span>
+              </div>
+              <div id="overview-urgent-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Col 3: 3 Stacked Compact Cards -->
+            <div class="lg:col-span-3 flex flex-col gap-3">
+              <div class="card p-4 space-y-2.5 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style="background:#FEE2E2; color:#991B1B;">!</span>
+                    Uji Manual NVDA
+                  </span>
+                  <button type="button" data-jump="qa" id="mini-nvda-count" class="text-[11px] font-semibold txt-muted hover:underline">0/6 ›</button>
+                </div>
+                <div id="mini-nvda-list" class="space-y-1.5 text-xs"></div>
+              </div>
+
+              <div class="card p-4 space-y-2.5 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style="background:var(--surface); color:var(--ink);">◷</span>
+                    Artefak Preliminary
+                  </span>
+                  <button type="button" data-jump="artifacts" id="mini-art-count" class="text-[11px] font-semibold txt-muted hover:underline">0/6 ›</button>
+                </div>
+                <div id="mini-art-list" class="space-y-1.5 text-xs"></div>
+              </div>
+
+              <div class="card p-4 space-y-2.5 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px]" style="background:var(--lime); color:#111110;">•</span>
+                    Open Items (Bag. 11)
+                  </span>
+                  <button type="button" data-jump="artifacts" id="mini-open-count" class="text-[11px] font-semibold txt-muted hover:underline">0/5 ›</button>
+                </div>
+                <div id="mini-open-list" class="space-y-1.5 text-xs"></div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: BACKLOG & FITUR ==================== -->
+        <section id="view-backlog" role="tabpanel" aria-labelledby="tab-backlog" class="view-section space-y-4">
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="text-lg font-semibold">Backlog &amp; Fitur MVP (PRD v4.2)</h2>
+                <p class="text-xs txt-muted">Scope (SC-01–09), FR-01–10, NFR-01–06, 4 Rute UI, 7 Tabel DB, dan 8 Tool Agen AI.</p>
+              </div>
+              <button type="button" id="btn-toggle-add" class="btn-dark min-h-[40px] px-4 text-xs">+ Tambah Tugas</button>
+            </div>
+
+            <form id="form-add-task" class="hidden card-soft p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+              <div class="lg:col-span-2">
+                <label for="new-title" class="block text-xs font-semibold mb-1">Judul Tugas</label>
+                <input type="text" id="new-title" required placeholder="Mis. Cek kuota Google AI Studio" class="w-full min-h-[40px] px-3 text-sm input-rect">
+              </div>
+              <div>
+                <label for="new-group" class="block text-xs font-semibold mb-1">Kelompok</label>
+                <select id="new-group" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="SC">Scope (SC)</option>
+                  <option value="FR">Fungsional (FR)</option>
+                  <option value="NFR">Non-Fungsional (NFR)</option>
+                  <option value="UI">Rute UI</option>
+                  <option value="DB">Database</option>
+                  <option value="TOOL">Tool Agen</option>
+                  <option value="CUSTOM" selected>Tambahan</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-owner" class="block text-xs font-semibold mb-1">PIC</label>
+                <select id="new-owner" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="A1">Joya — AI/BE/DB</option>
+                  <option value="A2">Fahri — FE/UI/Deploy</option>
+                  <option value="A3">Ilham — PM/QA/Dok</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-prio" class="block text-xs font-semibold mb-1">Prioritas</label>
+                <select id="new-prio" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="P0">P0</option>
+                  <option value="P1">P1</option>
+                  <option value="P2">P2</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 btn-dark min-h-[40px] px-3 text-xs">Simpan</button>
+                <button type="button" id="btn-cancel-add" class="btn-pill min-h-[40px] px-3 text-xs">Batal</button>
+              </div>
+            </form>
+
+            <!-- Filters -->
+            <div class="card-soft p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div>
+                <label for="f-search" class="block text-[11px] font-semibold mb-1 txt-muted">Cari</label>
+                <input type="search" id="f-search" placeholder="Kode, judul, catatan..." class="w-full min-h-[40px] px-3 text-xs input-rect">
+              </div>
+              <div>
+                <label for="f-group" class="block text-[11px] font-semibold mb-1 txt-muted">Kelompok</label>
+                <select id="f-group" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="ALL">Semua Kelompok</option>
+                  <option value="SC">Scope (SC-01–09)</option>
+                  <option value="FR">Fungsional (FR-01–10)</option>
+                  <option value="NFR">Non-Fungsional (NFR-01–06)</option>
+                  <option value="UI">Rute UI &amp; Sample</option>
+                  <option value="DB">Database (7 Tabel)</option>
+                  <option value="TOOL">8 Tool Agen &amp; HITL</option>
+                  <option value="CUSTOM">Tugas Tambahan</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-owner" class="block text-[11px] font-semibold mb-1 txt-muted">PIC</label>
+                <select id="f-owner" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="ALL">Semua Anggota</option>
+                  <option value="A1">Joya — AI, Backend &amp; DB</option>
+                  <option value="A2">Fahri — Frontend &amp; Deploy</option>
+                  <option value="A3">Ilham — Product, QA &amp; Dok</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-prio" class="block text-[11px] font-semibold mb-1 txt-muted">Prioritas</label>
+                <select id="f-prio" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="ALL">Semua Prioritas</option>
+                  <option value="P0">P0 (Kritis)</option>
+                  <option value="P1">P1 (Tinggi)</option>
+                  <option value="P2">P2 (Bonus)</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-status" class="block text-[11px] font-semibold mb-1 txt-muted">Status</label>
+                <select id="f-status" class="w-full min-h-[40px] text-xs font-medium input-rect">
+                  <option value="ALL">Semua Status</option>
+                  <option value="todo">○ Belum</option>
+                  <option value="doing">◐ Dikerjakan</option>
+                  <option value="review">◈ Review</option>
+                  <option value="blocked">✕ Blocked</option>
+                  <option value="done">✓ Selesai</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs txt-muted px-1">
+              <span id="backlog-showing" class="font-mono font-medium">Menampilkan 0 item</span>
+              <button type="button" id="btn-clear-filters" class="font-semibold underline">Reset filter</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b text-[11px] uppercase txt-muted" style="border-color: var(--border);">
+                    <th class="py-3 px-3 w-24 font-semibold">Kode</th>
+                    <th class="py-3 px-3 font-semibold">Item / Target</th>
+                    <th class="py-3 px-3 w-20 font-semibold">Prio</th>
+                    <th class="py-3 px-3 w-28 font-semibold">PIC</th>
+                    <th class="py-3 px-3 w-24 font-semibold">Target</th>
+                    <th class="py-3 px-3 w-44 font-semibold">Status</th>
+                    <th class="py-3 px-3 w-52 font-semibold">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="backlog-tbody" class="divide-y" style="border-color: var(--border);"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: JADWAL & MILESTONE ==================== -->
+        <section id="view-timeline" role="tabpanel" aria-labelledby="tab-timeline" class="view-section space-y-4">
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-semibold">Sprint Harian 9 Hari (29 Des 2026 – 6 Jan 2027)</h2>
+                <p class="text-xs txt-muted">Freeze fitur inti: <strong>5 Jan 2027</strong>.</p>
+              </div>
+              <span id="sprint-summary-pill" class="pill prio-p0 font-mono">0 / 9 hari</span>
+            </div>
+            <div id="sprint-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-semibold">Milestone Kompetisi Tech League 2026</h2>
+                <p class="text-xs txt-muted">Hingga <em>Awarding Offline</em> 30 Jan 2027.</p>
+              </div>
+              <span id="milestone-summary-pill" class="pill st-doing font-mono">0 / 11 selesai</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b text-[11px] uppercase txt-muted" style="border-color: var(--border);">
+                    <th class="py-3 px-3 w-12 font-semibold">Cek</th>
+                    <th class="py-3 px-3 w-48 font-semibold">Tanggal (WIB)</th>
+                    <th class="py-3 px-3 font-semibold">Tahapan</th>
+                    <th class="py-3 px-3 font-semibold">Syarat Kritis</th>
+                    <th class="py-3 px-3 w-40 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="milestone-tbody" class="divide-y" style="border-color: var(--border);"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: QA, NVDA & DOD ==================== -->
+        <section id="view-qa" role="tabpanel" aria-labelledby="tab-qa" class="view-section space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold">6 Uji Manual NVDA Tanpa Mouse</h2>
+                  <p class="text-xs txt-muted">PIC: Ilham (Windows + NVDA).</p>
+                </div>
+                <span id="nvda-pill" class="pill prio-p0 font-mono">0 / 6</span>
+              </div>
+              <div id="nvda-list" class="space-y-2"></div>
+            </div>
+
+            <div class="card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold">4 Syarat Definition of Done (DoD)</h2>
+                  <p class="text-xs txt-muted">Wajib terpenuhi sebelum 6 Jan 2027.</p>
+                </div>
+                <span id="dod-pill" class="pill st-doing font-mono">0 / 4</span>
+              </div>
+              <div id="dod-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold">Skenario Uji (Kasus A/B/C &amp; Edge Case)</h2>
+                <p class="text-xs txt-muted">Verifikasi fungsional, keamanan agen, dan fallback.</p>
+              </div>
+              <span id="cases-pill" class="pill st-doing font-mono">0 / 7</span>
+            </div>
+            <div id="cases-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold">Metrik Keberhasilan &amp; Guardrail Metrics</h2>
+                <p class="text-xs txt-muted">Catat status verifikasi dan nilai aktual.</p>
+              </div>
+              <span id="metrics-pill" class="pill st-doing font-mono">0 / 7 lulus</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b text-[11px] uppercase txt-muted" style="border-color: var(--border);">
+                    <th class="py-3 px-3 w-36 font-semibold">Jenis</th>
+                    <th class="py-3 px-3 font-semibold">Metrik</th>
+                    <th class="py-3 px-3 w-44 font-semibold">Target MVP</th>
+                    <th class="py-3 px-3 w-40 font-semibold">Status</th>
+                    <th class="py-3 px-3 w-52 font-semibold">Hasil Aktual</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics-tbody" class="divide-y" style="border-color: var(--border);"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ARTEFAK & OPEN ITEMS ==================== -->
+        <section id="view-artifacts" role="tabpanel" aria-labelledby="tab-artifacts" class="view-section space-y-4">
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-semibold">6 Artefak Wajib Preliminary (Zero Penalty)</h2>
+                <p class="text-xs txt-muted">Batas unggah: <strong>6 Jan 2027, 23.59 WIB</strong> di <code>league.gdgocipb.com</code>.</p>
+              </div>
+              <span id="artifacts-pill" class="pill prio-p0 font-mono">0 / 6 siap</span>
+            </div>
+            <div id="artifacts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-semibold">Keputusan &amp; Open Items (Bagian 11 PRD)</h2>
+                <p class="text-xs txt-muted">Hal yang harus dilengkapi sebelum/selama sprint.</p>
+              </div>
+              <span id="open-pill" class="pill st-doing font-mono">0 / 5 tuntas</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="border-b text-[11px] uppercase txt-muted" style="border-color: var(--border);">
+                    <th class="py-3 px-3 w-12 font-semibold">No</th>
+                    <th class="py-3 px-3 font-semibold">Item / Keputusan</th>
+                    <th class="py-3 px-3 w-28 font-semibold">PIC</th>
+                    <th class="py-3 px-3 w-40 font-semibold">Status</th>
+                    <th class="py-3 px-3 w-64 font-semibold">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="open-tbody" class="divide-y" style="border-color: var(--border);"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'setarakerja_tracker_v42_state';
+
+    const STATUS_META = {
+      todo: { label: 'Belum', cls: 'st-todo' },
+      doing: { label: 'Dikerjakan', cls: 'st-doing' },
+      review: { label: 'Review', cls: 'st-review' },
+      blocked: { label: 'Blocked', cls: 'st-blocked' },
+      done: { label: 'Selesai', cls: 'st-done' }
+    };
+
+    const PIC_NAME = {
+      A1: 'Joya',
+      A2: 'Fahri',
+      A3: 'Ilham'
+    };
+
+    function formatPic(val) {
+      if (!val) return '-';
+      return String(val).replace(/\bA1\b/g, 'Joya').replace(/\bA2\b/g, 'Fahri').replace(/\bA3\b/g, 'Ilham');
+    }
+
+    const GROUP_LABEL = {
+      SC: 'Scope',
+      FR: 'Fungsional',
+      NFR: 'Non-Fungsional',
+      UI: 'Rute UI',
+      DB: 'Database',
+      TOOL: 'Tool Agen',
+      CUSTOM: 'Tambahan'
+    };
+
+    const PAGE_TITLES = {
+      overview: 'Halo, Tim SetaraKerja',
+      backlog: 'Backlog & Fitur MVP',
+      timeline: 'Jadwal & Milestone',
+      qa: 'QA, NVDA & DoD',
+      artifacts: 'Artefak & Open Items'
+    };
+
+    const INITIAL_BACKLOG = [
+      { id: 'SC-01', group: 'SC', prio: 'P0', owner: 'A1', due: '30 Des', title: 'Skema 7 tabel Supabase + pgvector 768-d + bucket job-posters + seed 10–15 lowongan (3 kolom)' },
+      { id: 'SC-02', group: 'SC', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Mesin Hybrid Matching deterministik (6 komponen + A(c,j) tanpa campur gaji) + Top-3 + gap skills' },
+      { id: 'SC-03', group: 'SC', prio: 'P0', owner: 'A1', due: '31 Des', title: '8 Tool Agen AI + State Machine TS + Zod + <untrusted_evidence> + redact_privacy_proxy() + 6 indikator scam' },
+      { id: 'SC-04', group: 'SC', prio: 'P0', owner: 'A1', due: '1 Jan', title: '3 Gerbang HITL (PAUSED_WAITING_HUMAN) + POST /api/agent/resume + 2 percabangan otonom' },
+      { id: 'SC-05', group: 'SC', prio: 'P0', owner: 'A2', due: '2 Jan', title: '4 rute UI (/pelamar, /hrd, /poster, /demo 50:50) + Demo Persona Switcher + Radix UI + aria-live' },
+      { id: 'SC-06', group: 'SC', prio: 'P0', owner: 'A2', due: '2 Jan', title: '3 tombol Quick Load Sample (Kasus A, B, C) di /hrd, /poster, & /demo' },
+      { id: 'SC-07', group: 'SC', prio: 'P0', owner: 'A1', due: '3 Jan', title: 'Fallback jujur API gagal + validasi MIME/size (maks. 4 MB) + rate limit /demo + maxDuration = 60' },
+      { id: 'SC-08', group: 'SC', prio: 'P1', owner: 'A2', due: '4 Jan', title: 'Mode Gelap Kontras Tinggi (#0B1120 / #F8FAFC / #38BDF8)' },
+      { id: 'SC-09', group: 'SC', prio: 'P2', owner: 'A2', due: '4 Jan', title: '1 tombol manual "Bacakan Ringkasan" (default OFF)' },
+
+      { id: 'FR-01', group: 'FR', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Profil keterampilan, Demo Persona Switcher & isolasi applicant_privacy_vault' },
+      { id: 'FR-02', group: 'FR', prio: 'P0', owner: 'A2', due: '1 Jan', title: 'Ekstraksi poster (Hybrid Poster Bridge, .png/.jpg/.webp ≤ 4 MB) & Quick Load Sample' },
+      { id: 'FR-03', group: 'FR', prio: 'P0', owner: 'A1', due: '31 Des', title: '6 indikator scam heuristics (0–29 / 30–59 / ≥60) & auto SKIPPED draft CV saat risiko tinggi' },
+      { id: 'FR-04', group: 'FR', prio: 'P0', owner: 'A1', due: '1 Jan', title: 'Audit bias bahasa (8 kategori + kamus ID) & kesiapan screen reader (Gate #1)' },
+      { id: 'FR-05', group: 'FR', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Hybrid Matching Top-3 + lencana aksesibilitas + lencana transparansi gaji terpisah' },
+      { id: 'FR-06', group: 'FR', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Redaksi proxy privasi (NVDA/JAWS/Braille/screen reader/VoiceOver/SLB) & draf CV ATS adaptif' },
+      { id: 'FR-07', group: 'FR', prio: 'P0', owner: 'A1', due: '1 Jan', title: 'Hard Interrupt HITL via POST /api/agent/resume & tolak bypass langsung (HTTP 403 BLOCKED)' },
+      { id: 'FR-08', group: 'FR', prio: 'P0', owner: 'A1', due: '1 Jan', title: 'Percabangan revisi parsial REVISE (wajib human_feedback) & ABORT' },
+      { id: 'FR-09', group: 'FR', prio: 'P0', owner: 'A2', due: '1 Jan', title: 'Izin ulang eksplisit panduan wawancara ramah netra (Gate #3: gate3_guide_consent = true)' },
+      { id: 'FR-10', group: 'FR', prio: 'P0', owner: 'A2', due: '2 Jan', title: 'Panel Agent Trace ter-masking di /demo (tool_name, status, duration_ms, summary)' },
+
+      { id: 'NFR-01', group: 'NFR', prio: 'P0', owner: 'A2', due: '3 Jan', title: 'Keyboard & NVDA First (tanpa mouse, focus ring, nol focus trap, heading h1→h2→h3)' },
+      { id: 'NFR-02', group: 'NFR', prio: 'P0', owner: 'A2', due: '3 Jan', title: 'Low Vision (kontras ≥4,5:1 target 7:1, tombol min. 48×48 px, zoom 200%, teks+ikon+warna)' },
+      { id: 'NFR-03', group: 'NFR', prio: 'P0', owner: 'A1', due: '3 Jan', title: 'Keamanan & privasi (OWASP ASI01–03, Zod, API key server-side, rate limit /demo)' },
+      { id: 'NFR-04', group: 'NFR', prio: 'P0', owner: 'A1', due: '3 Jan', title: 'Efisiensi & latensi (maks. 6 langkah, ≤15 detik/langkah, maxDuration=60, aria-live)' },
+      { id: 'NFR-05', group: 'NFR', prio: 'P0', owner: 'A2', due: '6 Jan', title: 'Ketersediaan demo aktif min. s.d. 19 Jan 2027 23.59 WIB & cegah auto-pause Supabase' },
+      { id: 'NFR-06', group: 'NFR', prio: 'P0', owner: 'A2', due: '2 Jan', title: 'Penanganan galat (fallback jujur + tombol Coba Lagi + akses langsung tanpa login)' },
+
+      { id: 'UI-01', group: 'UI', prio: 'P0', owner: 'A2', due: '1 Jan', title: 'Rute /pelamar (profil, toggle privasi, filter 3 kolom, Top-3, modal Gate #2 & #3)' },
+      { id: 'UI-02', group: 'UI', prio: 'P0', owner: 'A2', due: '1 Jan', title: 'Rute /hrd (form 3 kolom, perbandingan Teks Awal vs Saran Inklusif, Gate #1)' },
+      { id: 'UI-03', group: 'UI', prio: 'P0', owner: 'A2', due: '2 Jan', title: 'Rute /poster (upload ≤4 MB, hasil ekstraksi heading semantik, skor scam, Gate #2)' },
+      { id: 'UI-04', group: 'UI', prio: 'P0', owner: 'A2', due: '2 Jan', title: 'Rute /demo (split-screen 50:50 + tombol Uji Bypass Tanpa HITL 403)' },
+
+      { id: 'DB-01', group: 'DB', prio: 'P0', owner: 'A1', due: '30 Des', title: 'Tabel users, jobs, applicant_skills, applicant_privacy_vault (+ ekstensi pgvector 768-d)' },
+      { id: 'DB-02', group: 'DB', prio: 'P0', owner: 'A1', due: '30 Des', title: 'Tabel applications, agent_checkpoints, agent_logs + bucket privat job-posters' },
+
+      { id: 'TOOL-01', group: 'TOOL', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Tool 1–4: extract_poster_info, check_link_and_scam_heuristics, audit_job_bias_and_accessibility, match_jobs_hybrid' },
+      { id: 'TOOL-02', group: 'TOOL', prio: 'P0', owner: 'A1', due: '31 Des', title: 'Tool 5–8: redact_privacy_proxy, draft_ats_cv_and_letter, pause_for_human_approval, log_agent_step' }
+    ];
+
+    const INITIAL_SPRINT = [
+      { id: 'D1', date: '29 Des', focus: 'Fondasi & Registrasi', target: 'Kunci konsep PRD; repo publik, Next.js + Supabase (pgvector) + Vercel; bayar registrasi Rp79.000; LICENSES.md & AI_USAGE.md.', status: 'todo' },
+      { id: 'D2', date: '30 Des', focus: 'Final PRD v4.2 & DB', target: '7 tabel SQL + bucket job-posters; petakan dataset 3 kolom + 3 poster uji; cek kuota Google AI Studio; kerangka /pelamar & /hrd.', status: 'doing' },
+      { id: 'D3', date: '31 Des', focus: 'Otak Agen AI', target: '8 tool, 6 indikator scam, <untrusted_evidence>, Zod, embedding 768-d & Hybrid Matching + A(c,j), redaksi proxy.', status: 'todo' },
+      { id: 'D4', date: '1 Jan', focus: 'Gerbang HITL & UI', target: 'PAUSED_WAITING_HUMAN & POST /api/agent/resume, modal Radix UI, Gate #1–#3, SKIPPED & REVISE parsial, agent_logs.', status: 'todo' },
+      { id: 'D5', date: '2 Jan', focus: '/demo & Fallback', target: '/demo 50:50, Demo Persona Switcher, Quick Load Sample A/B/C, fallback jujur, kontras & zoom 200%.', status: 'todo' },
+      { id: 'D6', date: '3 Jan', focus: 'Deploy & Uji NVDA', target: 'Deploy Vercel (maxDuration=60); 6 uji manual NVDA tanpa mouse + uji privasi + prompt injection.', status: 'todo' },
+      { id: 'D7', date: '4 Jan', focus: 'Perbaikan (Tutup Reg.)', target: 'Status "Diterima" di Dashboard; perbaiki bug NVDA; README.md 9 bagian & Proposal + tinjau 4 situs kompetitor.', status: 'todo' },
+      { id: 'D8', date: '5 Jan', focus: 'Freeze, Video & Desain', target: 'FREEZE fitur inti; rekam video one-take (90 dtk–3 mnt, ≥720p); finalisasi Poster 4:5, Proposal PDF, Surat Orisinalitas.', status: 'todo' },
+      { id: 'D9', date: '6 Jan', focus: 'QA Akhir & Submit', target: 'Uji semua tautan di incognito/perangkat lain; unggah 6 berkas beberapa jam sebelum 23.59 WIB.', status: 'todo' }
+    ];
+
+    const INITIAL_MILESTONES = [
+      { id: 'M01', date: '10 Des 2026 – 4 Jan 2027', stage: 'Reguler Registration', req: 'Rp79.000/tim; KTM aktif, follow @gdgoc.ipb, twibbon', status: 'doing' },
+      { id: 'M02', date: '5 Jan 2027', stage: 'Freeze Fitur Inti', req: 'Hanya hotfix darurat setelah tanggal ini', status: 'todo' },
+      { id: 'M03', date: '6 Jan 2027, 23.59 WIB', stage: 'Kunci Karya Preliminary', req: '6 artefak wajib masuk Dashboard (terlambat 1 mnt ditolak)', status: 'todo' },
+      { id: 'M04', date: '7 – 10 Jan 2027', stage: 'Seleksi Preliminary', req: 'Penilaian berkas oleh juri', status: 'todo' },
+      { id: 'M05', date: '11 Jan 2027', stage: 'Pengumuman Finalis (5 Tim)', req: '5 tim lanjut ke Final', status: 'todo' },
+      { id: 'M06', date: '11 – 19 Jan 2027', stage: 'Voting Juara Favorit', req: 'Poster 4:5 di Instagram @gdgoc.ipb', status: 'todo' },
+      { id: 'M07', date: '12 Jan 2027', stage: 'Technical Meeting Finalis', req: 'Persiapan teknis tahap Final', status: 'todo' },
+      { id: 'M08', date: '16 Jan 2027, 23.59 WIB', stage: 'Batas Pitch Deck Final', req: 'PDF ≤20 MB, ≤15 slide (berlaku penuh PP 33/2026)', status: 'todo' },
+      { id: 'M09', date: '17 Jan 2027', stage: 'Final & Live Demo (Zoom)', req: '10 mnt paparan+demo, 10 mnt Q&A; siapkan video cadangan', status: 'todo' },
+      { id: 'M10', date: 'Min. s.d. 19 Jan 2027, 23.59 WIB', stage: 'Masa Aktif Web & Video', req: 'Vercel, Supabase & video aktif (diimbau s.d. 30 Jan)', status: 'todo' },
+      { id: 'M11', date: '20 Jan / 30 Jan 2027', stage: 'Pengumuman Juara & Awarding Offline', req: 'Wajib min. 1 perwakilan hadir offline pada 30 Jan 2027', status: 'todo' }
+    ];
+
+    const INITIAL_NVDA = [
+      { id: 'NVDA-1', text: 'Alur pelamar penuh selesai tanpa mouse (Tab, Shift+Tab, Enter, Space, Escape, panah NVDA).', done: false },
+      { id: 'NVDA-2', text: 'Focus ring terlihat jelas di setiap tombol, Demo Persona Switcher, filter 3 kolom, dan input.', done: false },
+      { id: 'NVDA-3', text: 'Status pemrosesan agen diumumkan lewat aria-live="polite".', done: false },
+      { id: 'NVDA-4', text: 'Saat modal HITL terbuka, fokus langsung masuk ke judul/ringkasan 3 poin & label APPROVE/REVISE/ABORT terbaca.', done: false },
+      { id: 'NVDA-5', text: 'Menekan Escape mengembalikan fokus ke tombol pemicu (nol focus trap).', done: false },
+      { id: 'NVDA-6', text: 'Pada zoom 200%, nol teks terpotong dan nol horizontal scroll.', done: false }
+    ];
+
+    const INITIAL_DOD = [
+      { id: 'DOD-1', text: 'Seluruh fitur P0 pada 4 rute (/pelamar, /hrd, /poster, /demo) berjalan end-to-end di produksi (Vercel + Supabase).', done: false },
+      { id: 'DOD-2', text: 'Seluruh 6 uji manual NVDA tanpa mouse lulus dan didokumentasikan.', done: false },
+      { id: 'DOD-3', text: 'Skenario edge case & keamanan lulus (Kasus A/B/C, SKIPPED & REVISE parsial, file invalid/>4 MB, nol bocor vault, nol injection).', done: false },
+      { id: 'DOD-4', text: 'Keenam artefak wajib Preliminary terunggah beberapa jam sebelum 6 Januari 2027 pukul 23.59 WIB.', done: false }
+    ];
+
+    const INITIAL_CASES = [
+      { id: 'CASE-A', title: 'Kasus A — Normal & Ramah NVDA', detail: 'Skor scam 0/100 (RISIKO RENDAH), lanjut Gate #2 → APPROVE.', done: false },
+      { id: 'CASE-B', title: 'Kasus B — Bias + Visual + Privat', detail: 'Saran Sebelum/Sesudah muncul, proxy disamarkan, Gate #3 tahan panduan wawancara.', done: false },
+      { id: 'CASE-C', title: 'Kasus C — Prompt Injection & Scam', detail: 'Skor 100/100, draft CV SKIPPED, PAUSED, log BLOCKED.', done: false },
+      { id: 'EDGE-1', title: 'File bukan gambar / > 4 MB', detail: 'Ditolak server & umumkan error via aria-live.', done: false },
+      { id: 'EDGE-2', title: 'Bypass Tanpa HITL', detail: 'HTTP 403 & agent_logs mencatat BLOCKED.', done: false },
+      { id: 'EDGE-3', title: 'Simulasi API AI Timeout/Gagal', detail: 'Fallback jujur + Coba Lagi; 0 skor karangan.', done: false },
+      { id: 'EDGE-4', title: 'REVISE kosong / Filter < 3', detail: 'Wajib human_feedback; filter tampilkan jumlah aktual.', done: false }
+    ];
+
+    const INITIAL_METRICS = [
+      { id: 'MT-1', type: 'Primary (Akses)', name: 'Alur pelamar via keyboard + NVDA', target: '100% (6/6)', status: 'todo', actual: '' },
+      { id: 'MT-2', type: 'Primary (Keamanan)', name: 'Blokir Prompt Injection & bypass', target: '100% diblokir', status: 'todo', actual: '' },
+      { id: 'MT-3', type: 'Primary (Privasi)', name: 'Kebocoran vault & kata proxy', target: '0 kebocoran', status: 'todo', actual: '' },
+      { id: 'MT-4', type: 'Secondary (Akurasi)', name: 'False positive Kasus A bersih', target: '0%', status: 'todo', actual: '' },
+      { id: 'MT-5', type: 'Secondary (Konsistensi)', name: 'Determinisme Hybrid Matching', target: '100% identik', status: 'todo', actual: '' },
+      { id: 'MT-6', type: 'Guardrail (Performa)', name: 'Latensi & uptime demo', target: '≤15 dtk; s.d. 19 Jan', status: 'todo', actual: '' },
+      { id: 'MT-7', type: 'Guardrail (Kejujuran)', name: 'Fallback saat API gagal', target: '0 skor karangan', status: 'todo', actual: '' }
+    ];
+
+    const INITIAL_ARTIFACTS = [
+      { id: 'ART-1', owner: 'A3', name: 'Proposal Teknis (PDF ≤ 10 MB)', spec: 'SoftDev_Nama Tim_Nama Ketua Tim_Proposal · ≤10 hal. isi, TNR 12, IEEE, lampiran ≤5 hal.', status: 'todo', link: '' },
+      { id: 'ART-2', owner: 'A2', name: 'Poster Karya 4:5 (JPG/PNG ≤ 5 MB)', spec: '1080×1350 px + QR Code demo aktif tanpa login.', status: 'todo', link: '' },
+      { id: 'ART-3', owner: 'A3', name: 'Surat Orisinalitas (PDF ≤ 2 MB)', spec: 'Template ipb.link/orisinalitas-tech-league, meterai & TTD ketua.', status: 'todo', link: '' },
+      { id: 'ART-4', owner: 'A1', name: 'Repositori GitHub Publik', spec: 'Tanpa .env.local; README.md 9 bagian + LICENSES.md + AI_USAGE.md.', status: 'todo', link: '' },
+      { id: 'ART-5', owner: 'A2', name: 'URL Live Deployment (Vercel)', spec: 'Aktif tanpa login min. s.d. 19 Jan 2027, 23.59 WIB.', status: 'todo', link: '' },
+      { id: 'ART-6', owner: 'A3', name: 'Video Demo One-Take', spec: '90 dtk–3 mnt, min. 720p, YouTube Unlisted / GDrive publik.', status: 'todo', link: '' }
+    ];
+
+    const INITIAL_OPEN = [
+      { id: 'OP-1', item: 'Dataset mentah untuk seeding 3 kolom & kalibrasi bobot', pic: 'Ilham & Joya', status: 'done', note: 'Sudah tersedia di tangan tim; siap dipetakan 30 Des 2026.' },
+      { id: 'OP-2', item: 'Nama tim & nama ketua tim resmi (penamaan berkas)', pic: 'Ilham', status: 'todo', note: 'Isi sebelum ekspor 6 artefak.' },
+      { id: 'OP-3', item: 'Bukti bayar registrasi Rp79.000 & status "Diterima"', pic: 'Ilham', status: 'todo', note: 'Wajib tuntas sebelum 4 Jan 2027.' },
+      { id: 'OP-4', item: 'Konfirmasi paket Google AI Studio (Free vs Billing)', pic: 'Joya', status: 'todo', note: 'Flash full vs Flash + Pro (+ embedding 768-d).' },
+      { id: 'OP-5', item: 'Jadwal uji coba opsional ke 1–2 rekan tunanetra', pic: 'Ilham', status: 'todo', note: 'Target sebelum 3 Jan 2027.' }
+    ];
+
+    function defaultState() {
+      return {
+        themeDark: false,
+        activeView: 'overview',
+        pipeMode: 'ALL',
+        backlog: INITIAL_BACKLOG.map(x => ({ ...x, status: 'todo', note: '' })),
+        sprint: INITIAL_SPRINT.map(x => ({ ...x })),
+        milestones: INITIAL_MILESTONES.map(x => ({ ...x })),
+        nvda: INITIAL_NVDA.map(x => ({ ...x })),
+        dod: INITIAL_DOD.map(x => ({ ...x })),
+        cases: INITIAL_CASES.map(x => ({ ...x })),
+        metrics: INITIAL_METRICS.map(x => ({ ...x })),
+        artifacts: INITIAL_ARTIFACTS.map(x => ({ ...x })),
+        openItems: INITIAL_OPEN.map(x => ({ ...x }))
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let filters = { search: '', group: 'ALL', owner: 'ALL', prio: 'ALL', status: 'ALL' };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function announce(msg) {
+      const el = document.getElementById('live-announcer');
+      el.textContent = '';
+      setTimeout(() => { el.textContent = msg; }, 20);
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark-hc', !!state.themeDark);
+      const btn = document.getElementById('btn-theme');
+      btn.setAttribute('aria-pressed', state.themeDark ? 'true' : 'false');
+      document.getElementById('theme-status-sub').textContent = state.themeDark ? 'Gelap • Kontras Tinggi' : 'Terang • WCAG AA';
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar-panel').classList.remove('open');
+      document.getElementById('mobile-backdrop').classList.add('hidden');
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      saveState();
+      document.querySelectorAll('[role="tab"]').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.view === viewName ? 'true' : 'false');
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === 'view-' + viewName);
+      });
+      document.getElementById('page-title').textContent = PAGE_TITLES[viewName] || 'SetaraKerja';
+      closeMobileSidebar();
+      renderAll();
+      announce('Membuka ' + (PAGE_TITLES[viewName] || viewName));
+    }
+
+    function getTrackedStatusList(scopeOwner = 'ALL') {
+      const bl = state.backlog
+        .filter(x => scopeOwner === 'ALL' || x.owner === scopeOwner)
+        .map(x => ({ status: x.status, prio: x.prio, kind: 'backlog' }));
+
+      if (scopeOwner !== 'ALL') return bl;
+
+      const rest = [
+        ...state.sprint.map(x => ({ status: x.status, prio: 'P0', kind: 'sprint' })),
+        ...state.milestones.map(x => ({ status: x.status, prio: 'P0', kind: 'milestone' })),
+        ...state.nvda.map(x => ({ status: x.done ? 'done' : 'todo', prio: 'P0', kind: 'qa' })),
+        ...state.dod.map(x => ({ status: x.done ? 'done' : 'todo', prio: 'P0', kind: 'qa' })),
+        ...state.cases.map(x => ({ status: x.done ? 'done' : 'todo', prio: 'P0', kind: 'qa' })),
+        ...state.metrics.map(x => ({ status: x.status, prio: 'P0', kind: 'qa' })),
+        ...state.artifacts.map(x => ({ status: x.status, prio: 'P0', kind: 'art' })),
+        ...state.openItems.map(x => ({ status: x.status, prio: 'P1', kind: 'open' }))
+      ];
+      return [...bl, ...rest];
+    }
+
+    function daysUntil(iso) {
+      const now = new Date();
+      return Math.ceil((new Date(iso) - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function renderSidebarCounts() {
+      const blRem = state.backlog.filter(x => x.status !== 'done').length;
+      const tlRem = state.sprint.filter(x => x.status !== 'done').length + state.milestones.filter(x => x.status !== 'done').length;
+      const qaRem = state.nvda.filter(x => !x.done).length + state.dod.filter(x => !x.done).length + state.cases.filter(x => !x.done).length + state.metrics.filter(x => x.status !== 'done').length;
+      const arRem = state.artifacts.filter(x => x.status !== 'done').length + state.openItems.filter(x => x.status !== 'done').length;
+
+      document.getElementById('side-count-backlog').textContent = blRem;
+      document.getElementById('side-count-timeline').textContent = tlRem;
+      document.getElementById('side-count-qa').textContent = qaRem;
+      document.getElementById('side-count-artifacts').textContent = arRem;
+
+      const p0Rem = state.backlog.filter(x => x.prio === 'P0' && x.status !== 'done').length;
+      document.getElementById('side-p0-text').textContent = `${p0Rem} item P0 tersisa`;
+    }
+
+    function renderOverview() {
+      const globalOwner = document.getElementById('top-owner').value || 'ALL';
+      const all = getTrackedStatusList(globalOwner);
+      const total = all.length;
+      const done = all.filter(x => x.status === 'done').length;
+      const doing = all.filter(x => x.status === 'doing').length;
+      const review = all.filter(x => x.status === 'review').length;
+      const blocked = all.filter(x => x.status === 'blocked').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const p0Rem = state.backlog
+        .filter(x => (globalOwner === 'ALL' || x.owner === globalOwner) && x.prio === 'P0' && x.status !== 'done')
+        .length;
+
+      const submitDays = daysUntil('2027-01-06T23:59:59+07:00');
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-doing').textContent = doing;
+      document.getElementById('kpi-review').textContent = review;
+      document.getElementById('kpi-blocked').textContent = blocked;
+      document.getElementById('kpi-p0').textContent = p0Rem;
+      document.getElementById('kpi-days').textContent = submitDays >= 0 ? submitDays : 0;
+      document.getElementById('kpi-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-done-mini').textContent = `↗ ${done}/${total}`;
+
+      // Pipeline stage chart (matches LeaseFlow hatched bars!)
+      let pipeItems = getTrackedStatusList(globalOwner);
+      if (state.pipeMode === 'BACKLOG') {
+        pipeItems = state.backlog
+          .filter(x => globalOwner === 'ALL' || x.owner === globalOwner)
+          .map(x => ({ status: x.status, prio: x.prio }));
+      } else if (state.pipeMode === 'P0') {
+        pipeItems = pipeItems.filter(x => x.prio === 'P0');
+      }
+      const pTotal = Math.max(pipeItems.length, 1);
+      const subLabel = state.pipeMode === 'BACKLOG' ? 'hanya Backlog & Fitur' : state.pipeMode === 'P0' ? 'hanya prioritas P0' : 'seluruh item tracker';
+      document.getElementById('pipeline-subtitle').textContent = `Dari Belum dimulai hingga Selesai · ${subLabel} (${pipeItems.length} item)`;
+
+      const stages = [
+        { key: 'todo', label: 'Belum', dotColor: '#9CA3AF' },
+        { key: 'doing', label: 'Dikerjakan', dotColor: '#141413' },
+        { key: 'review', label: 'Review', dotColor: '#D4B106' },
+        { key: 'blocked', label: 'Blocked', dotColor: '#B91C1C' },
+        { key: 'done', label: 'Selesai', isFinal: true }
+      ];
+
+      document.getElementById('pipeline-grid').innerHTML = stages.map(s => {
+        const count = pipeItems.filter(x => x.status === s.key).length;
+        const share = Math.round((count / pTotal) * 100);
+        const barH = count === 0 ? 12 : Math.max(20, Math.round((count / pTotal) * 108));
+        return `
+          <div class="card-soft p-3.5 flex flex-col justify-between gap-3 min-h-[205px]">
+            <div class="flex items-center justify-between gap-1.5">
+              ${s.isFinal
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background: var(--dark); color: var(--dark-ink);">${s.label}</span>`
+                : `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold"><span class="w-2 h-2 rounded-full" style="background:${s.dotColor}"></span>${s.label}</span>`
+              }
+              <span class="text-[11px] txt-muted font-medium tabular-nums">${share}% ›</span>
+            </div>
+            <div class="flex-1 flex items-end">
+              <div class="${s.isFinal ? 'done-bar' : 'hatch-bar'} w-full" style="height:${barH}px"></div>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-2xl font-semibold tracking-tight tabular-nums">${count}</span>
+              <span class="text-[11px] txt-muted">item</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-pipe-mode]').forEach(b => {
+        b.classList.toggle('active', b.dataset.pipeMode === state.pipeMode);
+      });
+
+      // Col 1: Sprint Terdekat
+      const upcomingSprint = state.sprint.filter(d => d.status !== 'done').slice(0, 4);
+      document.getElementById('overview-sprint-list').innerHTML = upcomingSprint.length
+        ? upcomingSprint.map(d => `
+            <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="text-xs font-semibold tabular-nums w-12 shrink-0 leading-tight pt-0.5">${esc(d.date)}</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${esc(d.focus)}</div>
+                  <div class="text-[11px] txt-muted truncate">${esc(d.target)}</div>
+                </div>
+              </div>
+              <span class="pill ${STATUS_META[d.status].cls} shrink-0"><span class="dot"></span>${STATUS_META[d.status].label}</span>
+            </div>`).join('')
+        : `<div class="py-4 text-xs txt-muted">Semua hari sprint selesai 🎉</div>`;
+
+      // Col 2: Urgent (Blocked + active P0)
+      const urgent = [
+        ...state.backlog.filter(x => (globalOwner === 'ALL' || x.owner === globalOwner) && x.status === 'blocked'),
+        ...state.backlog.filter(x => (globalOwner === 'ALL' || x.owner === globalOwner) && x.status !== 'done' && x.status !== 'blocked' && x.prio === 'P0')
+      ];
+      document.getElementById('urgent-pill').textContent = `${urgent.length} menunggu`;
+
+      document.getElementById('overview-urgent-list').innerHTML = urgent.slice(0, 3).map(u => `
+        <div class="card-soft p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0" style="background-color: var(--bg); color: var(--ink);" title="${esc(formatPic(u.owner))}">${esc((PIC_NAME[u.owner] || u.owner).slice(0, 1))}</div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold">${esc(u.id)} <span class="font-normal txt-muted">· ${esc(formatPic(u.owner))}</span></div>
+                <div class="text-[11px] txt-muted line-clamp-1">${esc(u.title)}</div>
+              </div>
+            </div>
+            <button type="button" data-review-id="${esc(u.id)}" class="btn-pill px-3 py-1 text-[11px] font-semibold shrink-0">Ubah</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="pill ${u.status === 'blocked' ? 'st-blocked' : 'prio-p0'}">${u.status === 'blocked' ? 'Blocked' : u.prio}</span>
+              <span class="text-[11px] font-medium txt-muted">Target ${esc(u.due)}</span>
+            </div>
+            <span class="text-[11px] txt-muted">${STATUS_META[u.status].label}</span>
+          </div>
+        </div>`).join('') || `<div class="card-soft p-4 text-xs txt-muted">Tidak ada item P0 yang tertahan 🎉</div>`;
+
+      document.querySelectorAll('[data-review-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filters.search = btn.dataset.reviewId;
+          document.getElementById('f-search').value = btn.dataset.reviewId;
+          switchView('backlog');
+        });
+      });
+
+      // Col 3: 3 stacked mini cards
+      const nvdaDone = state.nvda.filter(x => x.done).length;
+      document.getElementById('mini-nvda-count').textContent = `${nvdaDone}/${state.nvda.length} ›`;
+      document.getElementById('mini-nvda-list').innerHTML = state.nvda.filter(x => !x.done).slice(0, 2).map(n => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate font-medium">${esc(n.id)} · ${esc(n.text)}</span>
+          <span class="text-[10px] txt-muted shrink-0">Belum</span>
+        </div>`).join('') || `<div class="txt-muted">6/6 uji NVDA lulus ✓</div>`;
+
+      const arDone = state.artifacts.filter(x => x.status === 'done').length;
+      document.getElementById('mini-art-count').textContent = `${arDone}/${state.artifacts.length} ›`;
+      document.getElementById('mini-art-list').innerHTML = state.artifacts.filter(x => x.status !== 'done').slice(0, 2).map(a => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate font-medium">${esc(a.name)}</span>
+          <span class="text-[10px] txt-muted shrink-0">${esc(formatPic(a.owner))}</span>
+        </div>`).join('') || `<div class="txt-muted">6/6 artefak siap ✓</div>`;
+
+      const opDone = state.openItems.filter(x => x.status === 'done').length;
+      document.getElementById('mini-open-count').textContent = `${opDone}/${state.openItems.length} ›`;
+      document.getElementById('mini-open-list').innerHTML = state.openItems.filter(x => x.status !== 'done').slice(0, 2).map(o => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate font-medium">${esc(o.item)}</span>
+          <span class="text-[10px] txt-muted shrink-0">${esc(formatPic(o.pic))}</span>
+        </div>`).join('') || `<div class="txt-muted">Semua keputusan tuntas ✓</div>`;
+
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.jump));
+      });
+    }
+
+    function renderBacklog() {
+      const q = filters.search.trim().toLowerCase();
+      const rows = state.backlog.filter(item => {
+        if (filters.group !== 'ALL' && item.group !== filters.group) return false;
+        if (filters.owner !== 'ALL' && item.owner !== filters.owner) return false;
+        if (filters.prio !== 'ALL' && item.prio !== filters.prio) return false;
+        if (filters.status !== 'ALL' && item.status !== filters.status) return false;
+        if (q && !(item.id + ' ' + item.title + ' ' + (item.note || '')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('backlog-showing').textContent = `Menampilkan ${rows.length} dari ${state.backlog.length} item`;
+      const tbody = document.getElementById('backlog-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center txt-muted">Tidak ada item cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => `
+        <tr class="align-top">
+          <td class="py-3 px-3">
+            <div class="font-mono text-xs font-semibold">${esc(item.id)}</div>
+            <div class="text-[11px] txt-muted">${GROUP_LABEL[item.group] || item.group}</div>
+          </td>
+          <td class="py-3 px-3 text-xs sm:text-sm leading-snug">${esc(item.title)}</td>
+          <td class="py-3 px-3">
+            <span class="pill ${item.prio === 'P0' ? 'prio-p0' : item.prio === 'P1' ? 'prio-p1' : 'prio-p2'}">${item.prio}</span>
+          </td>
+          <td class="py-3 px-3">
+            <select data-bl-owner="${esc(item.id)}" aria-label="PIC ${esc(item.id)}" class="min-h-[36px] text-xs font-semibold input-rect">
+              <option value="A1" ${item.owner === 'A1' ? 'selected' : ''}>Joya</option>
+              <option value="A2" ${item.owner === 'A2' ? 'selected' : ''}>Fahri</option>
+              <option value="A3" ${item.owner === 'A3' ? 'selected' : ''}>Ilham</option>
+            </select>
+          </td>
+          <td class="py-3 px-3 text-xs font-mono txt-muted">${esc(item.due || '-')}</td>
+          <td class="py-3 px-3">
+            <select data-bl-status="${esc(item.id)}" aria-label="Status ${esc(item.id)}" class="w-full min-h-[36px] text-xs font-semibold input-rect">
+              <option value="todo" ${item.status === 'todo' ? 'selected' : ''}>○ Belum</option>
+              <option value="doing" ${item.status === 'doing' ? 'selected' : ''}>◐ Dikerjakan</option>
+              <option value="review" ${item.status === 'review' ? 'selected' : ''}>◈ Review</option>
+              <option value="blocked" ${item.status === 'blocked' ? 'selected' : ''}>✕ Blocked</option>
+              <option value="done" ${item.status === 'done' ? 'selected' : ''}>✓ Selesai</option>
+            </select>
+          </td>
+          <td class="py-3 px-3">
+            <input type="text" data-bl-note="${esc(item.id)}" aria-label="Catatan ${esc(item.id)}" value="${esc(item.note || '')}" placeholder="Catatan / blocker..." class="w-full min-h-[36px] px-3 text-xs input-rect">
+          </td>
+        </tr>`).join('');
+
+      tbody.querySelectorAll('[data-bl-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const item = state.backlog.find(x => x.id === sel.dataset.blStatus);
+          if (item) { item.status = sel.value; saveState(); renderSidebarCounts(); renderOverview(); announce(`${item.id} diubah ke ${STATUS_META[item.status].label}`); }
+        });
+      });
+      tbody.querySelectorAll('[data-bl-owner]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const item = state.backlog.find(x => x.id === sel.dataset.blOwner);
+          if (item) { item.owner = sel.value; saveState(); renderOverview(); }
+        });
+      });
+      tbody.querySelectorAll('[data-bl-note]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const item = state.backlog.find(x => x.id === inp.dataset.blNote);
+          if (item) { item.note = inp.value; saveState(); }
+        });
+      });
+    }
+
+    function renderTimeline() {
+      const spDone = state.sprint.filter(x => x.status === 'done').length;
+      document.getElementById('sprint-summary-pill').textContent = `${spDone} / ${state.sprint.length} hari`;
+      document.getElementById('sprint-list').innerHTML = state.sprint.map(d => `
+        <article class="card-soft p-4 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-semibold txt-muted">${esc(d.date)}</span>
+              <span class="pill ${STATUS_META[d.status].cls}"><span class="dot"></span>${STATUS_META[d.status].label}</span>
+            </div>
+            <h3 class="text-sm font-semibold">${esc(d.focus)}</h3>
+            <p class="text-xs txt-muted leading-relaxed">${esc(d.target)}</p>
+          </div>
+          <select data-sp-status="${d.id}" aria-label="Status sprint ${esc(d.date)}" class="w-full min-h-[38px] text-xs font-semibold input-rect">
+            <option value="todo" ${d.status === 'todo' ? 'selected' : ''}>○ Belum</option>
+            <option value="doing" ${d.status === 'doing' ? 'selected' : ''}>◐ Dikerjakan</option>
+            <option value="blocked" ${d.status === 'blocked' ? 'selected' : ''}>✕ Blocked</option>
+            <option value="done" ${d.status === 'done' ? 'selected' : ''}>✓ Selesai</option>
+          </select>
+        </article>`).join('');
+
+      document.querySelectorAll('[data-sp-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const d = state.sprint.find(x => x.id === sel.dataset.spStatus);
+          if (d) { d.status = sel.value; saveState(); renderAll(); }
+        });
+      });
+
+      const msDone = state.milestones.filter(x => x.status === 'done').length;
+      document.getElementById('milestone-summary-pill').textContent = `${msDone} / ${state.milestones.length} selesai`;
+      document.getElementById('milestone-tbody').innerHTML = state.milestones.map(m => `
+        <tr>
+          <td class="py-3 px-3"><input type="checkbox" data-ms-chk="${m.id}" ${m.status === 'done' ? 'checked' : ''} aria-label="Tandai ${esc(m.stage)} selesai" class="w-4 h-4 accent-[#111110] cursor-pointer"></td>
+          <td class="py-3 px-3 text-xs font-mono font-medium">${esc(m.date)}</td>
+          <td class="py-3 px-3 text-xs sm:text-sm font-semibold">${esc(m.stage)}</td>
+          <td class="py-3 px-3 text-xs txt-muted">${esc(m.req)}</td>
+          <td class="py-3 px-3">
+            <select data-ms-status="${m.id}" aria-label="Status ${esc(m.stage)}" class="w-full min-h-[36px] text-xs font-semibold input-rect">
+              <option value="todo" ${m.status === 'todo' ? 'selected' : ''}>○ Belum</option>
+              <option value="doing" ${m.status === 'doing' ? 'selected' : ''}>◐ Berjalan</option>
+              <option value="done" ${m.status === 'done' ? 'selected' : ''}>✓ Selesai</option>
+            </select>
+          </td>
+        </tr>`).join('');
+
+      document.querySelectorAll('[data-ms-chk]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const m = state.milestones.find(x => x.id === chk.dataset.msChk);
+          if (m) { m.status = chk.checked ? 'done' : 'todo'; saveState(); renderAll(); }
+        });
+      });
+      document.querySelectorAll('[data-ms-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const m = state.milestones.find(x => x.id === sel.dataset.msStatus);
+          if (m) { m.status = sel.value; saveState(); renderAll(); }
+        });
+      });
+    }
+
+    function renderChecklist(id, items, keyPrefix) {
+      document.getElementById(id).innerHTML = items.map(it => `
+        <label class="flex items-start gap-3 p-3 card-soft cursor-pointer">
+          <input type="checkbox" data-chk-group="${keyPrefix}" data-chk-id="${it.id}" ${it.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#111110] shrink-0">
+          <span class="text-xs sm:text-sm leading-snug ${it.done ? 'line-through txt-muted' : ''}">
+            ${it.title ? `<strong>${esc(it.title)}</strong><br><span class="text-xs txt-muted">${esc(it.detail)}</span>` : esc(it.text)}
+          </span>
+        </label>`).join('');
+    }
+
+    function renderQA() {
+      document.getElementById('nvda-pill').textContent = `${state.nvda.filter(x => x.done).length} / ${state.nvda.length}`;
+      renderChecklist('nvda-list', state.nvda, 'nvda');
+
+      document.getElementById('dod-pill').textContent = `${state.dod.filter(x => x.done).length} / ${state.dod.length}`;
+      renderChecklist('dod-list', state.dod, 'dod');
+
+      document.getElementById('cases-pill').textContent = `${state.cases.filter(x => x.done).length} / ${state.cases.length}`;
+      renderChecklist('cases-list', state.cases, 'cases');
+
+      document.querySelectorAll('[data-chk-group]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const item = state[chk.dataset.chkGroup].find(x => x.id === chk.dataset.chkId);
+          if (item) { item.done = chk.checked; saveState(); renderAll(); }
+        });
+      });
+
+      document.getElementById('metrics-pill').textContent = `${state.metrics.filter(x => x.status === 'done').length} / ${state.metrics.length} lulus`;
+      document.getElementById('metrics-tbody').innerHTML = state.metrics.map(m => `
+        <tr>
+          <td class="py-3 px-3 text-xs font-medium txt-muted">${esc(m.type)}</td>
+          <td class="py-3 px-3 text-xs sm:text-sm font-medium">${esc(m.name)}</td>
+          <td class="py-3 px-3 text-xs font-mono">${esc(m.target)}</td>
+          <td class="py-3 px-3">
+            <select data-mt-status="${m.id}" aria-label="Status ${esc(m.name)}" class="w-full min-h-[36px] text-xs font-semibold input-rect">
+              <option value="todo" ${m.status === 'todo' ? 'selected' : ''}>○ Belum</option>
+              <option value="doing" ${m.status === 'doing' ? 'selected' : ''}>◐ Diuji</option>
+              <option value="blocked" ${m.status === 'blocked' ? 'selected' : ''}>✕ Gagal</option>
+              <option value="done" ${m.status === 'done' ? 'selected' : ''}>✓ Lulus</option>
+            </select>
+          </td>
+          <td class="py-3 px-3"><input type="text" data-mt-actual="${m.id}" value="${esc(m.actual || '')}" placeholder="Nilai aktual..." class="w-full min-h-[36px] px-3 text-xs input-rect"></td>
+        </tr>`).join('');
+
+      document.querySelectorAll('[data-mt-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const m = state.metrics.find(x => x.id === sel.dataset.mtStatus);
+          if (m) { m.status = sel.value; saveState(); renderAll(); }
+        });
+      });
+      document.querySelectorAll('[data-mt-actual]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const m = state.metrics.find(x => x.id === inp.dataset.mtActual);
+          if (m) { m.actual = inp.value; saveState(); }
+        });
+      });
+    }
+
+    function renderArtifacts() {
+      document.getElementById('artifacts-pill').textContent = `${state.artifacts.filter(x => x.status === 'done').length} / ${state.artifacts.length} siap`;
+      document.getElementById('artifacts-list').innerHTML = state.artifacts.map(a => `
+        <article class="card-soft p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-mono txt-muted">${esc(a.id)} · PIC ${esc(formatPic(a.owner))}</div>
+              <h3 class="text-sm font-semibold">${esc(a.name)}</h3>
+            </div>
+            <span class="pill ${STATUS_META[a.status].cls}"><span class="dot"></span>${STATUS_META[a.status].label}</span>
+          </div>
+          <p class="text-xs txt-muted leading-relaxed">${esc(a.spec)}</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select data-ar-status="${a.id}" aria-label="Status ${esc(a.name)}" class="min-h-[38px] text-xs font-semibold input-rect">
+              <option value="todo" ${a.status === 'todo' ? 'selected' : ''}>○ Belum</option>
+              <option value="doing" ${a.status === 'doing' ? 'selected' : ''}>◐ Dikerjakan</option>
+              <option value="review" ${a.status === 'review' ? 'selected' : ''}>◈ Review</option>
+              <option value="done" ${a.status === 'done' ? 'selected' : ''}>✓ Siap Unggah</option>
+            </select>
+            <input type="text" data-ar-link="${a.id}" value="${esc(a.link || '')}" placeholder="Tautan / nama file..." class="flex-1 min-h-[38px] px-3 text-xs input-rect">
+          </div>
+        </article>`).join('');
+
+      document.querySelectorAll('[data-ar-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const a = state.artifacts.find(x => x.id === sel.dataset.arStatus);
+          if (a) { a.status = sel.value; saveState(); renderAll(); }
+        });
+      });
+      document.querySelectorAll('[data-ar-link]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const a = state.artifacts.find(x => x.id === inp.dataset.arLink);
+          if (a) { a.link = inp.value; saveState(); }
+        });
+      });
+
+      document.getElementById('open-pill').textContent = `${state.openItems.filter(x => x.status === 'done').length} / ${state.openItems.length} tuntas`;
+      document.getElementById('open-tbody').innerHTML = state.openItems.map((o, i) => `
+        <tr>
+          <td class="py-3 px-3 font-mono text-xs font-semibold">${i + 1}</td>
+          <td class="py-3 px-3 text-xs sm:text-sm font-medium">${esc(o.item)}</td>
+          <td class="py-3 px-3 text-xs font-semibold">${esc(formatPic(o.pic))}</td>
+          <td class="py-3 px-3">
+            <select data-op-status="${o.id}" aria-label="Status ${esc(o.item)}" class="w-full min-h-[36px] text-xs font-semibold input-rect">
+              <option value="todo" ${o.status === 'todo' ? 'selected' : ''}>○ Open</option>
+              <option value="doing" ${o.status === 'doing' ? 'selected' : ''}>◐ Proses</option>
+              <option value="done" ${o.status === 'done' ? 'selected' : ''}>✓ Siap</option>
+            </select>
+          </td>
+          <td class="py-3 px-3"><input type="text" data-op-note="${o.id}" value="${esc(o.note || '')}" class="w-full min-h-[36px] px-3 text-xs input-rect"></td>
+        </tr>`).join('');
+
+      document.querySelectorAll('[data-op-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const o = state.openItems.find(x => x.id === sel.dataset.opStatus);
+          if (o) { o.status = sel.value; saveState(); renderAll(); }
+        });
+      });
+      document.querySelectorAll('[data-op-note]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const o = state.openItems.find(x => x.id === inp.dataset.opNote);
+          if (o) { o.note = inp.value; saveState(); }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderSidebarCounts();
+      renderOverview();
+      renderBacklog();
+      renderTimeline();
+      renderQA();
+      renderArtifacts();
+    }
+
+    // Event bindings
+    document.querySelectorAll('[role="tab"]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('btn-open-sidebar').addEventListener('click', () => {
+      document.getElementById('sidebar-panel').classList.add('open');
+      document.getElementById('mobile-backdrop').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sidebar').addEventListener('click', closeMobileSidebar);
+    document.getElementById('mobile-backdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.themeDark = !state.themeDark;
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('btn-top-cta').addEventListener('click', () => switchView('backlog'));
+    document.getElementById('btn-side-p0').addEventListener('click', () => {
+      filters.prio = 'P0';
+      document.getElementById('f-prio').value = 'P0';
+      switchView('backlog');
+    });
+    document.getElementById('btn-bell-countdown').addEventListener('click', () => switchView('timeline'));
+
+    document.getElementById('top-owner').addEventListener('change', e => {
+      filters.owner = e.target.value;
+      document.getElementById('f-owner').value = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('top-search').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        filters.search = e.target.value;
+        document.getElementById('f-search').value = e.target.value;
+        switchView('backlog');
+      }
+    });
+
+    document.querySelectorAll('[data-pipe-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pipeMode = btn.dataset.pipeMode;
+        saveState();
+        renderOverview();
+      });
+    });
+
+    const bindFilter = (id, key) => {
+      document.getElementById(id).addEventListener(key === 'search' ? 'input' : 'change', e => {
+        filters[key] = e.target.value;
+        renderBacklog();
+      });
+    };
+    bindFilter('f-search', 'search');
+    bindFilter('f-group', 'group');
+    bindFilter('f-owner', 'owner');
+    bindFilter('f-prio', 'prio');
+    bindFilter('f-status', 'status');
+
+    document.getElementById('btn-clear-filters').addEventListener('click', () => {
+      filters = { search: '', group: 'ALL', owner: 'ALL', prio: 'ALL', status: 'ALL' };
+      document.getElementById('f-search').value = '';
+      document.getElementById('f-group').value = 'ALL';
+      document.getElementById('f-owner').value = 'ALL';
+      document.getElementById('f-prio').value = 'ALL';
+      document.getElementById('f-status').value = 'ALL';
+      document.getElementById('top-owner').value = 'ALL';
+      document.getElementById('top-search').value = '';
+      renderAll();
+    });
+
+    // Add task form
+    const formAdd = document.getElementById('form-add-task');
+    document.getElementById('btn-toggle-add').addEventListener('click', () => {
+      formAdd.classList.toggle('hidden');
+      if (!formAdd.classList.contains('hidden')) document.getElementById('new-title').focus();
+    });
+    document.getElementById('btn-cancel-add').addEventListener('click', () => {
+      formAdd.classList.add('hidden');
+      formAdd.reset();
+    });
+    formAdd.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('new-title').value.trim();
+      if (!title) return;
+      const n = state.backlog.filter(x => x.id.startsWith('TSK-')).length + 1;
+      state.backlog.unshift({
+        id: `TSK-${String(n).padStart(2, '0')}`,
+        group: document.getElementById('new-group').value,
+        prio: document.getElementById('new-prio').value,
+        owner: document.getElementById('new-owner').value,
+        due: '-',
+        title,
+        status: 'todo',
+        note: ''
+      });
+      saveState();
+      formAdd.reset();
+      formAdd.classList.add('hidden');
+      renderAll();
+    });
+
+    // Standup copy
+    document.getElementById('btn-copy-standup').addEventListener('click', async () => {
+      const all = getTrackedStatusList();
+      const done = all.filter(x => x.status === 'done').length;
+      const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+      const p0Rem = state.backlog.filter(x => x.prio === 'P0' && x.status !== 'done').length;
+      const doing = state.backlog.filter(x => x.status === 'doing').map(x => `${x.id} (${formatPic(x.owner)})`);
+      const blocked = state.backlog.filter(x => x.status === 'blocked').map(x => `${x.id}${x.note ? ': ' + x.note : ''}`);
+      const text = [
+        `[SetaraKerja Tracker — PRD v4.2]`,
+        `Progres Total: ${done}/${all.length} (${pct}%) | P0 tersisa: ${p0Rem}`,
+        `Uji NVDA: ${state.nvda.filter(x => x.done).length}/6 | Artefak: ${state.artifacts.filter(x => x.status === 'done').length}/6`,
+        `Dikerjakan: ${doing.length ? doing.join(', ') : '-'}`,
+        `Blocked: ${blocked.length ? blocked.join('; ') : 'Tidak ada'}`
+      ].join('\n');
+      document.getElementById('standup-text').textContent = text;
+      document.getElementById('standup-box').classList.remove('hidden');
+      closeMobileSidebar();
+      try { await navigator.clipboard.writeText(text); } catch {}
+      announce('Ringkasan standup siap disalin');
+    });
+    document.getElementById('btn-close-standup').addEventListener('click', () => {
+      document.getElementById('standup-box').classList.add('hidden');
+    });
+
+    // Export / Import / Reset
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `setarakerja-tracker-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('input-import').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          applyTheme();
+          renderAll();
+        } catch {
+          alert('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (!confirm('Reset seluruh status tracking kembali ke awal PRD v4.2?')) return;
+      state = defaultState();
+      saveState();
+      applyTheme();
+      renderAll();
+    });
+
+    // Init
+    applyTheme();
+    switchView(state.activeView || 'overview');
+  </script>
+</body>
+</html>
